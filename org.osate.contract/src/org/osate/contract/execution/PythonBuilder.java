@@ -169,8 +169,13 @@ public class PythonBuilder {
 		if (z3Import) {
 			result.append("from z3 import *\n");
 		}
+//		result.append("import platform \n");
+
 		result.append(implementations.toString());
 		result.append(domains.toString());
+
+//		result.append("print(\"python version: \",platform.python_version())\n");
+
 		result.append(script.toString());
 		return result.toString();
 	}

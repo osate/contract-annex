@@ -321,7 +321,6 @@ public class ContractProcessor {
 		var pyCode = pb.getScript();
 
 		System.out.println("Checking input assumption:\n" + pyCode);
-
 		var result = pyRunner.run(pyCode, pb.getVariables());
 		return result;
 	}
@@ -473,7 +472,7 @@ public class ContractProcessor {
 						 */
 
 						try {
-							FileWriter writer = new FileWriter("/home/dionisio/etmac-workspace/smt/evalsmt3.py");
+							FileWriter writer = new FileWriter("/home/dionisio/debug-logs/evalsmt3.py");
 							writer.append(pyCode);
 							writer.close();
 						} catch (Exception writerException) {

@@ -29,9 +29,9 @@ public
 			Deadline => 90 ms applies to sw.t1;
 			Deadline => 95 ms applies to sw.t2;
 			Deadline => 90 ms applies to sw.t3;
-			Compute_Execution_Time => 70 ms .. 70 ms applies to sw.t1;
-			Compute_Execution_Time => 10 ms .. 10 ms applies to sw.t2;
-			Compute_Execution_Time => 15 ms .. 15 ms applies to sw.t3;
+			Compute_Execution_Time => 1 ms .. 1 ms applies to sw.t1;
+			Compute_Execution_Time => 1 ms .. 1 ms applies to sw.t2;
+			Compute_Execution_Time => 1 ms .. 1 ms applies to sw.t3;
 						annex contract {**
 				verify FlowSynchronizationContract::EDFSchedulabilityPlan;
 			**};

@@ -336,6 +336,8 @@ def meetEndToEndLatencies(flowComponents,error0):
 	return True
 	
 def areEndToEndLatenciesInputDataComplete(periods, exectimes, deadlines, threadnames):
+	print("ENDTOEND")
+	print(f"DATA COMPLETE: |periods|={len(periods)} |exectimes|={len(exectimes)} |deadlines|={len(deadlines)} |threadnames|={len(threadnames)}")
 	return len(periods) != 0 and len(periods) == len(exectimes) == len(deadlines) == len(threadnames)
 
 def areNotEndToEndLatenciesInputDataComplete(periods, exectimes, deadlines, threadnames):

@@ -61,8 +61,15 @@ public class ScriptRunner {
 				System.out.println("  " + entry.getKey());
 			}
 
+
 			ScriptResult sresult = engine.execute(pyCode);
 			engine.schedule();
+			try {
+				engine.joinEngine();
+			} catch (InterruptedException e) {
+				// TODO Auto-generated catch block
+				e.printStackTrace();
+			}
 			String o = sresult.toString().trim();
 			var res = o.toLowerCase().startsWith("true");
 
