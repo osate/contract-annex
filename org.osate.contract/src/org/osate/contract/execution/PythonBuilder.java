@@ -109,6 +109,14 @@ public class PythonBuilder {
 		return this;
 	}
 
+	/**
+	 * Dio: to enable resetting the context for each plan verified
+	 * */
+
+	public void setContext(ComponentInstance ctx) {
+		context = ctx;
+	}
+
 	public void addCode(Source code) {
 		addCode(code, "");
 	}

@@ -246,7 +246,8 @@ public
 			Timing => Delayed applies to c3;
 			Timing => Delayed applies to c4;
 			annex contract {**
-				verify FlowSynchronizationContract::verifyEndToEndLatency;
+				-- verify FlowSynchronizationContract::verifyEndToEndLatency;
+				verify EndtoEndContracts::verifyLatency;
 			**};
 	end mysystem.i;
 end EndToEndTimingExample;

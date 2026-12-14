@@ -101,6 +101,12 @@ public class ScriptRunner {
 			}
 			ScriptResult sresult = engine.execute(pyCode);
 			engine.schedule();
+			try {
+				engine.joinEngine();
+			} catch (InterruptedException e) {
+				// TODO Auto-generated catch block
+				e.printStackTrace();
+			}
 			return sresult.toString();
 		}
 		return null;

@@ -31,13 +31,19 @@ import java.util.Arrays;
 import org.eclipse.core.commands.AbstractHandler;
 import org.eclipse.core.commands.ExecutionEvent;
 import org.eclipse.core.commands.ExecutionException;
+//import org.eclipse.core.internal.resources.Resource;
 import org.eclipse.core.resources.IFile;
+import org.eclipse.core.resources.IResource;
+import org.eclipse.core.resources.ResourcesPlugin;
 import org.eclipse.core.resources.WorkspaceJob;
 import org.eclipse.core.runtime.CoreException;
 import org.eclipse.core.runtime.IProgressMonitor;
 import org.eclipse.core.runtime.IStatus;
+import org.eclipse.core.runtime.Platform;
 import org.eclipse.core.runtime.Status;
 import org.eclipse.ease.service.IScriptService;
+import org.eclipse.emf.ecore.EObject;
+import org.eclipse.emf.ecore.resource.Resource;
 import org.eclipse.emf.ecore.resource.impl.ResourceSetImpl;
 import org.eclipse.swt.widgets.Display;
 import org.eclipse.ui.PartInitException;
@@ -47,13 +53,70 @@ import org.eclipse.ui.console.IConsole;
 import org.eclipse.ui.console.IConsoleConstants;
 import org.eclipse.ui.console.MessageConsole;
 import org.eclipse.ui.handlers.HandlerUtil;
+import org.osate.aadl2.ComponentImplementation;
+import org.osate.aadl2.DefaultAnnexSubclause;
 import org.osate.aadl2.instance.ComponentInstance;
 import org.osate.aadl2.instance.SystemInstance;
 import org.osate.aadl2.modelsupport.EObjectURIWrapper;
 import org.osate.aadl2.modelsupport.resources.OsateResourceUtil;
+import org.osate.contract.contract.ContractSubclause;
+import org.osate.contract.contract.VerificationPlan;
 import org.osate.contract.execution.ContractProcessor;
 
 public class ExecutePlanHandler extends AbstractHandler {
+
+	public static ComponentInstance getVerificationPlanTargetInstance(VerificationPlan plan) {
+		SystemInstance[] result = new SystemInstance[] { null };
+		try {
+			ResourcesPlugin.getWorkspace().getRoot().accept(proxy -> {
+				if (proxy.getType() == IResource.FILE && proxy.getName().endsWith(".aaxl2")) { // cheap pre-filter
+					IFile f = (IFile) proxy.requestResource();
+					Resource resource;
+					try {
+						resource = new ResourceSetImpl().getResource(OsateResourceUtil.toResourceURI(f), true);
+					} catch (Exception e) {
+						// keep going
+						return true;
+					}
+					EObject obj = resource.getContents().get(0);
+					if (obj instanceof SystemInstance) {
+						SystemInstance component = (SystemInstance) obj;
+						ComponentImplementation compimpl = component.getComponentImplementation();
+						String compfullname = compimpl.getQualifiedName();
+						ComponentImplementation plan_component = plan.getComponentImplementation();
+						String plancompfullname = plan_component.getQualifiedName();
+						if (compfullname.equalsIgnoreCase(plancompfullname)) {
+							result[0] = component;
+							throw new CoreException(Status.CANCEL_STATUS); // stop the whole walk
+						}
+					}
+				}
+				return true; // keep descending
+			}, IResource.NONE);
+		} catch (CoreException e) {
+			if (e.getStatus() != Status.CANCEL_STATUS) {
+				Platform.getLog(AbstractHandler.class).log(e.getStatus());
+			}
+		}
+		return result[0];
+	}
+
+	public static VerificationPlan getVerificationPlan(ComponentInstance component, ContractProcessor processor) {
+		var classifier = component.getComponentClassifier();
+
+		if (classifier != null) {
+			for (var subclause : ContractProcessor.getAllAnnexSubclauses(classifier)) {
+				if (subclause instanceof DefaultAnnexSubclause defaultSubclause
+						&& defaultSubclause.getParsedAnnexSubclause() instanceof ContractSubclause contractSubclause) {
+					for (var plan : contractSubclause.getVerifyPlans()) {
+						return plan;
+					}
+				}
+			}
+		}
+
+		return null;
+	}
 
 	@Override
 	public Object execute(ExecutionEvent event) throws ExecutionException {
@@ -76,7 +139,19 @@ public class ExecutePlanHandler extends AbstractHandler {
 			@Override
 			public IStatus runInWorkspace(IProgressMonitor monitor) throws CoreException {
 				Display.getDefault().syncExec(() -> linkConsole(event));
-				processor.processVerificationPlan(component, false);
+
+				/**
+				 * Dio: To be tested, redirect the verification target to what
+				 * 		the plan points to
+				 * 		Later we should remove the pointer from the aadl system to the plan
+				 * 		and rely only on what the plan points to
+				 * */
+
+				VerificationPlan plan = getVerificationPlan(component, processor);
+				ComponentInstance target = getVerificationPlanTargetInstance(plan);
+				processor.processVerificationPlan(target, false);
+
+				// processor.processVerificationPlan(component, false);
 				unlinkConsole();
 				return Status.OK_STATUS;
 			}

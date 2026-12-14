@@ -99,6 +99,19 @@ public class ContractProcessor {
 			pyBuilder.addDomain(domain);
 		}
 
+		/**
+		 * Dio: reset the root component to the one pointed by
+		 * 		the plan itself.
+		 *
+		 * 	At this time the plan point to a component implementation and not an instance of
+		 *  a component implementation so it cannot be replaced.
+		 *
+		 *  When we open up the contracts to multiple architectural model types (e.g. sysmlv2)
+		 *  we will need to find a different implementation.
+		 * */
+//		context = (ComponentInstance) plan.getComponentImplementation();
+//		pyBuilder.setContext(context);
+
 		assertIndex = 0;
 
 		if (analysisExplanations) {
@@ -453,6 +466,13 @@ public class ContractProcessor {
 				if (subclause instanceof DefaultAnnexSubclause defaultSubclause
 						&& defaultSubclause.getParsedAnnexSubclause() instanceof ContractSubclause contractSubclause) {
 					for (var plan : contractSubclause.getVerifyPlans()) {
+
+						ComponentImplementation obj = plan
+								.getComponentImplementation();
+						if (obj.getContainingClassifier() == component.getComponentClassifier()) {
+
+						}
+
 						smtVerificationPlan(plan, checkCompleteness);
 
 						var pyCode = pyBuilder.getScript();
@@ -486,7 +506,7 @@ public class ContractProcessor {
 		}
 	}
 
-	private static List<AnnexSubclause> getAllAnnexSubclauses(Classifier classifier) {
+	public static List<AnnexSubclause> getAllAnnexSubclauses(Classifier classifier) {
 		var subclauses = new ArrayList<AnnexSubclause>();
 		for (var currentClassifier : classifier.getSelfPlusAllExtended()) {
 			subclauses.addAll(currentClassifier.getOwnedAnnexSubclauses());
